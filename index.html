@@ -2824,13 +2824,13 @@
             }
 
             const gestureDebugEl = document.getElementById("gesture-debug");
-            let dbgCam = "未启动", dbgHand = "否", dbgErr = "";
+            let dbgCam = "未启动", dbgHand = "否", dbgErr = "", dbgFrames = 0, dbgSent = 0;
             function updateGestureDebug() {
                 const gestureDebugEl = document.getElementById("gesture-debug");
                 if (!gestureDebugEl) return;
                 const libs = (window.Hands ? "OK" : "缺失") + "/" + (window.Camera ? "OK" : "缺失");
                 const vid = (video && video.videoWidth > 0) ? (video.videoWidth + "x" + video.videoHeight) : "无画面";
-                gestureDebugEl.textContent = "【手势诊断】\n组件库:" + libs + "\n摄像头:" + dbgCam + "\n画面:" + vid + "\n检测到手:" + dbgHand + (dbgErr ? "\n错误:" + dbgErr : "");
+                gestureDebugEl.textContent = "【手势诊断】\n组件库:" + libs + "\n摄像头:" + dbgCam + (video && video.paused ? "(视频暂停!)" : "(播放中)") + "\n画面:" + vid + "\n发帧:" + dbgFrames + " 成功:" + dbgSent + "\n检测到手:" + dbgHand + (dbgErr ? "\n错误:" + dbgErr : "");
             }
             setInterval(updateGestureDebug, 700);
             async function startCameraTracking() {
@@ -2862,10 +2862,10 @@
                             const minInterval = qualityScale < 0.75 ? 95 : qualityScale < 0.9 ? 68 : 46;
                             if (now - lastGestureSentAt < minInterval) return;
                             lastGestureSentAt = now;
-                            frameBusy = true;
+                            frameBusy = true; dbgFrames++;
                             try {
-                                await hands.send({ image: video });
-                            } finally {
+                                await hands.send({ image: video }); dbgSent++;
+                            } catch (e) { dbgErr = "推理:" + (e && e.message ? e.message : String(e)); } finally {
                                 frameBusy = false;
                             }
                         },
