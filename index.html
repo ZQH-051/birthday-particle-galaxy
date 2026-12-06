@@ -1300,7 +1300,7 @@
             function loadConfig() {
                 try {
                     let raw = localStorage.getItem(STORAGE_KEY);
-                    if (!raw && typeof EMBEDDED_CONFIG !== "undefined") raw = JSON.stringify(EMBEDDED_CONFIG);
+                    if (typeof EMBEDDED_CONFIG !== "undefined") raw = JSON.stringify(EMBEDDED_CONFIG);
                     if (!raw) return;
                     const data = JSON.parse(raw);
                     if (!data || !Array.isArray(data.photos) || data.photos.length === 0) return;
