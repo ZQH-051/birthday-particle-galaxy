@@ -760,8 +760,8 @@
         <span id="loading-text">正在初始化手势识别…</span>
     </div>
     <div id="ui-layer" aria-live="polite">
-        <span id="status-main">张开手掌开始</span>
-        <span id="status-sub">摄像头不可用时点击画面开始</span>
+        <span id="status-main">轻触屏幕开始</span>
+        <span id="status-sub">也可以张开手掌，用手势互动</span>
     </div>
 
     <div id="photo-container">
@@ -2421,7 +2421,7 @@
                 uiLayer.style.opacity = "1";
                 uiLayer.style.transform = "translateX(-50%)";
                 if (useCandleIntro) {
-                    setStatus("张开手掌吹灭蜡烛", "吹灭后会自动进入照片星球");
+                    setStatus("轻触屏幕吹灭蜡烛", "吹灭后会自动进入照片星球");
                 } else {
                     setStatus("3D生日蛋糕已凝聚", "张开手掌可再次展开照片星球");
                 }
@@ -2433,7 +2433,7 @@
                 setParticlesFromPoints(getNebulaSpherePoints(), "nebula", Math.round(1850 * qualityScale), { fromExisting: true });
                 transitionUntil = performance.now() + 1500;
                 updateShapeLabel();
-                setStatus("星系照片已展开", "比耶或点切换形态；抓住照片会显示已编辑文字");
+                setStatus("星系照片已展开", "按住照片可放大查看文字；点按钮切换形态");
             }
 
             function switchPhotoShape(direction = 1) {
@@ -2864,7 +2864,7 @@
                     cameraStarted = true;
                     cameraPendingClick = false;
                     loadingIndicator.classList.add("is-hidden");
-                    setStatus("张开手掌开始", "保持张开片刻，或点击画面使用鼠标控制");
+                    setStatus("张开手掌或轻触屏幕开始", "张开手掌片刻，或直接轻触屏幕");
                 } catch (error) {
                     cameraPendingClick = true;
                     loadingIndicator.classList.add("is-hidden");
