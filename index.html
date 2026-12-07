@@ -2786,7 +2786,7 @@
             }
 
             function onHandResults(results) {
-                if (!results.multiHandLandmarks || results.multiHandLandmarks.length === 0) {
+                if (!results.multiHandLandmarks || results.multiHandLandmarks.length === 0) { dbgHand = "否";
                     if (inputMode === "camera") resetInputPoint();
                     openFrames = 0;
                     closedFrames = 0;
@@ -2816,11 +2816,20 @@
                     if (fingerOpen[key]) openFingers += 1;
                 });
 
-                updatePointer(rawX * viewW, rawY * viewH, pinching, "camera");
+                dbgHand = "是(" + openFingers + "指)"; updatePointer(rawX * viewW, rawY * viewH, pinching, "camera");
                 handleGesture(openFingers, fingerOpen, palmSize);
                 previousPalmSize = palmSize;
             }
 
+            const gestureDebugEl = document.getElementById("gesture-debug");
+            let dbgCam = "未启动", dbgHand = "否", dbgErr = "", dbgFrames = 0, dbgSent = 0;
+            function updateGestureDebug() {
+                if (!gestureDebugEl) return;
+                const libs = (window.Hands ? "OK" : "缺失") + "/" + (window.Camera ? "OK" : "缺失");
+                const vid = (video && video.videoWidth > 0) ? (video.videoWidth + "x" + video.videoHeight) : "无画面";
+                gestureDebugEl.textContent = "组件库:" + libs + " | 摄像头:" + dbgCam + (video && video.paused ? "(暂停!)" : "(播放)") + "\n画面:" + vid + " | 发帧:" + dbgFrames + " 成功:" + dbgSent + "\n检测到手:" + dbgHand + (dbgErr ? "\n错误:" + dbgErr : "");
+            }
+            setInterval(updateGestureDebug, 700);
             async function startCameraTracking() {
                 if (!window.Hands || !window.Camera) {
                     loadingIndicator.classList.add("is-hidden");
@@ -2829,7 +2838,7 @@
                 }
 
                 try {
-                    const hands = new Hands({
+                    dbgCam = "启动中"; const hands = new Hands({
                         locateFile: file => `./mediapipe/hands/${file}`
                     });
 
@@ -2849,10 +2858,10 @@
                             const minInterval = qualityScale < 0.75 ? 95 : qualityScale < 0.9 ? 68 : 46;
                             if (now - lastGestureSentAt < minInterval) return;
                             lastGestureSentAt = now;
-                            frameBusy = true;
+                            frameBusy = true; dbgFrames++;
                             try {
-                                await hands.send({ image: video });
-                            } finally {
+                                await hands.send({ image: video }); dbgSent++;
+                            } catch (e) { dbgErr = "推理:" + (e && e.message ? e.message : String(e)); } finally {
                                 frameBusy = false;
                             }
                         },
@@ -2861,12 +2870,12 @@
                     });
 
                     await camera.start();
-                    cameraStarted = true;
+                    cameraStarted = true; dbgCam = "已启动";
                     cameraPendingClick = false;
                     loadingIndicator.classList.add("is-hidden");
                     setStatus("张开手掌或轻触屏幕开始", "张开手掌片刻，或直接轻触屏幕");
                 } catch (error) {
-                    cameraPendingClick = true;
+                    dbgCam = "失败"; dbgErr = (error && error.message) ? error.message : "未知"; cameraPendingClick = true;
                     loadingIndicator.classList.add("is-hidden");
                     const detail = error && error.name ? `${error.name}: ${error.message || ""}` : (error && error.message ? error.message : "未知错误");
                     setStatus("点击画面启动摄像头", `摄像头未能自动启动（${detail}），点击画面任意位置重试`);
